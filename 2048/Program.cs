@@ -1,0 +1,50 @@
+using _2048.Enum;
+using _2048.Game;
+using _2048.Settings;
+using _2048.Systems;
+using _2048.UI;
+
+if (OperatingSystem.IsWindows())
+{
+    try
+    {
+        Console.SetWindowSize(46, 24);
+        Console.SetBufferSize(46, 24);
+    }
+    catch
+    {
+        // Terminal may not support resize — proceed with current size.
+    }
+}
+
+try { Console.CursorVisible = false; } catch { }
+
+SettingsSerializer.Load(GameSettings.Instance);
+GameSettings.Instance.Apply();
+
+while (true)
+{
+    bool hasActiveGame = SaveSystem.Load().HasActiveGame;
+    var action = MenuSystem.ShowMenu(hasActiveGame);
+
+    switch (action)
+    {
+        case MenuAction.NewGame:
+            new GameEngine().Run(continueGame: false);
+            break;
+
+        case MenuAction.Continue:
+            new GameEngine().Run(continueGame: true);
+            break;
+
+        case MenuAction.Settings:
+            SettingsMenu.Show();
+            SettingsSerializer.Save(GameSettings.Instance);
+            break;
+
+        case MenuAction.Exit:
+            Console.ResetColor();
+            Console.Clear();
+            return;
+    }
+}
