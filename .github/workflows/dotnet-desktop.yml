@@ -73,7 +73,7 @@ jobs:
           ### Install & Play
           ```bash
           dotnet tool install --global 2048Terminal
-          2048
+          play2048
           ```
           > Requires .NET 10.0 Runtime · a terminal with color support
 
@@ -107,5 +107,5 @@ jobs:
     - name: Test installation from NuGet
       run: |
         dotnet tool install --global 2048Terminal --version ${{ needs.publish.outputs.version }}
-        2048 || echo "Game installed successfully"
+        play2048 || echo "Game installed successfully"
         dotnet tool uninstall --global 2048Terminal

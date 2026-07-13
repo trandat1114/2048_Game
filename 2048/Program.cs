@@ -5,6 +5,8 @@ using _2048.Settings;
 using _2048.Systems;
 using _2048.UI;
 
+try { Console.OutputEncoding = System.Text.Encoding.UTF8; } catch { }
+
 if (OperatingSystem.IsWindows())
 {
     try

@@ -33,13 +33,15 @@ v1.0.0:
 
     <!-- Global Tool Configuration -->
     <PackAsTool>true</PackAsTool>
-    <ToolCommandName>2048</ToolCommandName>
+    <ToolCommandName>play2048</ToolCommandName>
 
-    <!-- README -->
+    <!-- Icon and README -->
+    <PackageIcon>2048_icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="2048_icon.png" Pack="true" PackagePath="\" />
     <None Include="..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 

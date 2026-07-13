@@ -17,7 +17,7 @@ A 2048 puzzle game for the terminal, built in C# (.NET 10) — themed ASCII rend
 
 ```bash
 dotnet tool install --global 2048Terminal
-2048
+play2048
 ```
 
 ### Overview
@@ -111,7 +111,7 @@ Trò chơi giải đố 2048 chạy trên terminal, viết bằng C# (.NET 10) �
 
 ```bash
 dotnet tool install --global 2048Terminal
-2048
+play2048
 ```
 
 ### Giới thiệu
