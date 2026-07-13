@@ -1,5 +1,6 @@
 using _2048.Enum;
 using _2048.Game;
+using _2048.Localization;
 using _2048.Settings;
 using _2048.Systems;
 using _2048.UI;
@@ -8,8 +9,8 @@ if (OperatingSystem.IsWindows())
 {
     try
     {
-        Console.SetWindowSize(46, 24);
-        Console.SetBufferSize(46, 24);
+        Console.SetWindowSize(48, 24);
+        Console.SetBufferSize(48, 24);
     }
     catch
     {
@@ -30,11 +31,17 @@ while (true)
     switch (action)
     {
         case MenuAction.NewGame:
-            new GameEngine().Run(continueGame: false);
+            bool confirmed = !hasActiveGame || ConfirmDialog.Show(L.Get(L.CONFIRM_NEW_GAME_1), L.Get(L.CONFIRM_NEW_GAME_2));
+            if (confirmed)
+                new GameEngine().Run(continueGame: false);
             break;
 
         case MenuAction.Continue:
             new GameEngine().Run(continueGame: true);
+            break;
+
+        case MenuAction.HighScores:
+            HighScoreMenu.Show();
             break;
 
         case MenuAction.Settings:

@@ -35,7 +35,7 @@ public class GameSettings
         Instance.Apply();
     }
 
-    public UIPanel CreatePanel(int width = 40) => new(width, BorderStyle)
+    public UIPanel CreatePanel(int width = 44) => new(width, BorderStyle)
     {
         BorderColor  = PrimaryColor,
         TitleColor   = AccentColor,

@@ -5,6 +5,7 @@ public enum MenuAction
     None,
     NewGame,
     Continue,
+    HighScores,
     Settings,
     Exit
 }

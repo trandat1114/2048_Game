@@ -6,7 +6,7 @@ namespace _2048.UI;
 
 public static class MenuSystem
 {
-    private const int PanelWidth = 40;
+    private const int PanelWidth = 44;
 
     public static MenuAction ShowMenu(bool hasActiveGame)
     {
@@ -14,6 +14,7 @@ public static class MenuSystem
         [
             L.Get(L.MENU_NEW_GAME),
             L.Get(L.MENU_CONTINUE),
+            L.Get(L.MENU_HIGH_SCORES),
             L.Get(L.MENU_SETTINGS),
             L.Get(L.MENU_QUIT),
         ];
@@ -22,11 +23,12 @@ public static class MenuSystem
         [
             MenuAction.NewGame,
             MenuAction.Continue,
+            MenuAction.HighScores,
             MenuAction.Settings,
             MenuAction.Exit,
         ];
 
-        bool[] selectable = [true, hasActiveGame, true, true];
+        bool[] selectable = [true, hasActiveGame, true, true, true];
 
         int selected = GetFirstSelectable(selectable);
         Draw(items, selectable, selected);

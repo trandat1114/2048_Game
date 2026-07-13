@@ -15,6 +15,8 @@ public class GameEngine
 
     private int[]? _undoGrid;
     private int _undoScore;
+    private bool _scoreSaved;
+    private bool _wonAnnounced;
 
     public GameEngine()
     {
@@ -54,7 +56,7 @@ public class GameEngine
             if (direction == null)
                 continue;
 
-            if (_board.HasWon() || !_board.CanMove())
+            if (!_board.CanMove())
                 continue;
 
             SaveUndoSnapshot();
@@ -85,6 +87,8 @@ public class GameEngine
         _board.Reset();
         _scoreSystem.Reset();
         _undoGrid = null;
+        _scoreSaved = false;
+        _wonAnnounced = false;
         PersistActive();
         RenderState();
     }
@@ -99,6 +103,8 @@ public class GameEngine
         _scoreSystem.Reset();
         _scoreSystem.Add(save.Score);
         _undoGrid = null;
+        _scoreSaved = false;
+        _wonAnnounced = _board.HasWon();
         return true;
     }
 
@@ -124,23 +130,26 @@ public class GameEngine
     private void RenderState((int y, int x)? spawned = null)
     {
         string message = string.Empty;
-        bool gameEnded = false;
 
-        if (_board.HasWon())
+        // Winning is a one-time toast, not a stop: the board stays playable afterwards (infinity mode).
+        if (_board.HasWon() && !_wonAnnounced)
         {
             message = L.Get(L.GAME_WIN);
-            gameEnded = true;
-        }
-        else if (!_board.CanMove())
-        {
-            message = L.Get(L.GAME_OVER);
-            gameEnded = true;
+            _wonAnnounced = true;
         }
 
-        if (gameEnded)
+        bool gameOver = !_board.CanMove();
+        if (gameOver)
         {
+            message = L.Get(L.GAME_OVER);
             _undoGrid = null;
             ClearActiveGame();
+
+            if (!_scoreSaved)
+            {
+                ScoreRepository.Add(_scoreSystem.Score);
+                _scoreSaved = true;
+            }
         }
 
         bool animate = spawned != null && GameSettings.Instance.AnimationEnabled;
@@ -156,7 +165,7 @@ public class GameEngine
 
     private void PersistActive()
     {
-        bool active = !_board.HasWon() && _board.CanMove();
+        bool active = _board.CanMove();
         SaveSystem.Save(new SaveData
         {
             BestScore = _scoreSystem.BestScore,

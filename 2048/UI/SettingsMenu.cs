@@ -6,7 +6,7 @@ namespace _2048.UI;
 
 public static class SettingsMenu
 {
-    private const int PanelWidth = 40;
+    private const int PanelWidth = 44;
     private const int RowCount = 6;
 
     private static readonly (ConsoleColor Color, string Name)[] Palette =
@@ -136,7 +136,8 @@ public static class SettingsMenu
         PrintRow(panel, 5, L.Get(L.SETTINGS_ANIMATION), s.AnimationEnabled ? "On" : "Off");
 
         panel.PrintSep();
-        panel.PrintRow($"  {L.Get(L.SETTINGS_HINT)}", ConsoleColor.Gray);
+        panel.PrintRow($"  {L.Get(L.SETTINGS_HINT_1)}", ConsoleColor.Gray);
+        panel.PrintRow($"  {L.Get(L.SETTINGS_HINT_2)}", ConsoleColor.Gray);
         panel.PrintBottom();
     }
 

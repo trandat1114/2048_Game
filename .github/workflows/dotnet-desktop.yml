@@ -1,0 +1,111 @@
+name: Publish to NuGet
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: # Allow manual runs
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore 2048/2048.csproj
+
+    - name: Build
+      run: dotnet build 2048/2048.csproj -c Release --no-restore
+
+    - name: Test (optional)
+      run: dotnet test 2048/2048.csproj --no-build --verbosity normal
+      continue-on-error: true
+
+    - name: Pack NuGet package
+      run: dotnet pack 2048/2048.csproj -c Release --no-build --verbosity normal
+    - name: Get version from tag
+      id: version
+      run: |
+        if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+          TAG_NAME="${GITHUB_REF#refs/tags/}"
+          VERSION="${TAG_NAME#v}"
+        else
+          VERSION="0.0.0-dev"
+        fi
+        echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+    - name: Update package version
+      run: |
+        # Use | as sed delimiter to avoid conflicts with / in version strings
+        sed -i "s|<Version>.*</Version>|<Version>${{ steps.version.outputs.version }}</Version>|" 2048/2048.csproj
+
+    - name: Re-pack with correct version
+      run: dotnet pack 2048/2048.csproj -c Release --verbosity normal
+
+    - name: List packages (for debugging)
+      run: find . -name "*.nupkg" -type f
+
+    - name: Publish to NuGet
+      run: |
+        dotnet nuget push 2048/bin/Release/*.nupkg \
+          --api-key ${{ secrets.NUGET_API_KEY }} \
+          --source https://api.nuget.org/v3/index.json \
+          --skip-duplicate \
+          --no-symbols
+
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v1
+      if: startsWith(github.ref, 'refs/tags/')
+      with:
+        files: 2048/bin/Release/*.nupkg
+        generate_release_notes: true
+        body: |
+          ## 2048 Terminal v${{ steps.version.outputs.version }}
+
+          ### Install & Play
+          ```bash
+          dotnet tool install --global 2048Terminal
+          2048
+          ```
+          > Requires .NET 10.0 Runtime · a terminal with color support
+
+          ### What's New
+          See [CHANGELOG.md](https://github.com/trandat1114/2048_Terminal/blob/main/CHANGELOG.md) for the full list of changes.
+
+          ### Controls
+          | Key | Action |
+          |-----|--------|
+          | Arrow keys / WASD | Move tiles |
+          | Z | Undo last move |
+          | R | Restart |
+          | ESC | Back to menu / quit |
+      env:
+        GITHUB_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+
+  validate:
+    needs: publish
+    runs-on: ubuntu-latest
+    if: success()
+
+    steps:
+    - name: Wait for NuGet indexing
+      run: sleep 60
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Test installation from NuGet
+      run: |
+        dotnet tool install --global 2048Terminal --version ${{ needs.publish.outputs.version }}
+        2048 || echo "Game installed successfully"
+        dotnet tool uninstall --global 2048Terminal

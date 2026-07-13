@@ -6,6 +6,41 @@
     <RootNamespace>_2048</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <PackageId>2048Terminal</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>TranDat1114</Authors>
+    <Description>A 2048 game for console — with themed borders, undo, save/continue, and a persistent high score board.</Description>
+    <Copyright>Copyright © 2026 TranDat1114</Copyright>
+    <PackageTags>game;console;2048;puzzle;terminal;dotnet-tool</PackageTags>
+    <RepositoryUrl>https://github.com/trandat1114/2048_Terminal</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/trandat1114/2048_Terminal</PackageProjectUrl>
+
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageReleaseNotes>
+v1.0.0:
+- Core 2048 engine: 4x4 board, Compress-Merge-Compress movement, win/lose detection
+- ASCII renderer with per-value tile colors and spawn/shake animations
+- Undo (single-level), Restart, and auto-saved Continue for in-progress games
+- Main menu: New Game, Continue, High Scores, Settings, Quit
+- High Scores: persistent local leaderboard (top 20, top 10 shown)
+- Settings persistence: saved to %AppData%\Game2048\settings.json between sessions
+- Theme system: 4 built-in themes (Classic, Matrix, Retro, Neon); dynamic border styles (Double, Single, Rounded, ASCII)
+- English / Vietnamese localization
+    </PackageReleaseNotes>
+
+    <!-- Global Tool Configuration -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>2048</ToolCommandName>
+
+    <!-- README -->
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
 </Project>
